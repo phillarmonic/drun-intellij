@@ -422,6 +422,25 @@ task "latest":
         listOf("to", "version", "on").forEach { assertHas(tokens, DrunTokenTypes.KEYWORD, it) }
     }
 
+    @Test fun `highlights process and cleanup statements`() {
+        val tokens = lex("""task "release":
+  create temp dir as ${'$'}workspace
+  write "app.js" to file "app.js" with mode "0644"
+  create symlink "app.js" at "current.js"
+  readlink "current.js" as ${'$'}target
+  run "make install" timeout "5s" with sudo
+  capture from shell "git branch" as list ${'$'}branches
+  info "{arch}"
+""")
+        assertEquals("process syntax must not produce bad characters", emptyList<String>(),
+            tokens.filter { it.first == DrunTokenTypes.BAD_CHARACTER }.map { it.second })
+        listOf("create", "write", "readlink", "run").forEach { assertHas(tokens, DrunTokenTypes.ACTION, it) }
+        listOf("temp", "symlink", "sudo", "timeout").forEach { assertHas(tokens, DrunTokenTypes.CONSTANT, it) }
+        listOf("mode", "with", "as").forEach { assertHas(tokens, DrunTokenTypes.KEYWORD, it) }
+        assertHas(tokens, DrunTokenTypes.TYPE, "list")
+        assertHas(tokens, DrunTokenTypes.MACRO, "arch")
+    }
+
     private fun lex(text: String): List<Pair<IElementType, String>> {
         val lexer = DrunLexerAdapter()
         lexer.start(text)

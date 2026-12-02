@@ -18,6 +18,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [1.7.0] - 2026-12-02
+
+### Added
+
+- Highlighting for the process and cleanup statements: `create temp dir as $dir`, `readlink "<link>" as $var`, and `create symlink "<target>" at "<link>"`.
+- `readlink` is lexed as a file action, and `sudo`, `symlink`, and `temp` as statement nouns.
+- `{arch}` is highlighted as an interpolation built-in.
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
 ## [1.6.0] - 2026-09-03
 
 ### Added
